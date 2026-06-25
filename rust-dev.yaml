@@ -1,0 +1,49 @@
+# rust-dev.yaml
+#
+# Development sandbox for Rust Rover IDE.
+#
+
+# NOTE: Using 'base' would bring in a bunch of mounts (e.g. /Users/you). We want sandboxing, so avoid 'base',
+#     unless there's a mechanism for disabling *any* mounts it brings. 25-Jun-26
+base: "template://ubuntu-lts"
+
+# Use Apple's native Virtualization.framework for maximum performance
+vmType: "vz"
+
+#rosetta:
+#  # Enabled for later x86_64 experimentation
+#  enabled: true
+#  binfmt: true
+
+# System Resources. Adjust based on your RAM, e.g., 4 or 8 CPUs, 4GiB or 8GiB
+cpus: 4
+memory: "8GiB"
+disk: "40GiB"
+
+# FULL SANDBOXING: Let's keep the sources within the VM.
+mounts:
+#  - location: "~/Git/Something"
+#    writable: true
+
+ssh:
+  loadDotSSHPubKeys: true
+
+# Automatically forward ports (like web apps or local services) to localhost
+#|portForwards:
+#|  - guestPortRange: [1, 65535]
+#|    hostIP: "127.0.0.1"
+
+upgradePackages: true
+
+provision:
+  # `system` is executed with the root privilege
+  - mode: system
+    script: |
+      apt-get update
+      apt-get install -y build-essential curl git git-core snapd openssh-server pkg-config libssl-dev
+  # `user` is executed without the root privilege
+  - mode: user
+    script: |
+      #!/bin/bash
+      set -eux -o pipefail
+      #echo 'export ABC=def' >> ~/.bashrc
