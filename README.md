@@ -8,7 +8,7 @@ A sandboxed, VM development environment for:
 
 - web applications
 - embedded Rust
-- Docker Compose -based services
+- Docker Compose -anything
 
 
 The focus is on *remote development*, i.e. the RustRover IDE's remote agent will run within the VM. 
@@ -36,7 +36,6 @@ Apple Silicon host only
 Author uses:
 - macOS 27 Beta 2
 - Lima 2.1.3
-- Rust Rover 2026.1.3
 -->
 
 ## Installation
@@ -161,12 +160,12 @@ Create an ssh key pair:
 >We want to generate such a dedicated key, for remote development authentication purposes.
 -->
 
-There is a VM specification file `rust-dev.yaml`. 
+There is a VM specification file `plain.yaml`. 
 
 Let's launch it:
 
 ```
-% limactl start --mount-none --name def rust-dev.yaml
+% limactl start --mount-none --name def plain.yaml
 ```
 
 That shares the current working folder, but nothing else. 
@@ -269,33 +268,91 @@ You can now set up this VM Linux instance the way you like.
 >To make real work, adjust the YAML file to pre-install your toolchains.
 
 
-## Community
-
-*tbd. Discord or similar; where are discussions?*
-
-
-<!--
-## Commands
-
-*Using alias `lc` for `limactl`.*
-
-```
-lc create --cpus=2 --memory=2   # memory in GiB
-```
-
-```
-lc start --arch {x86_64|aarch64}
-```
--->
-
-
 ## Advanced
 
-### x86-64 VMs
+### Native ARM64 VM + Rosetta `binfmt`
 
-*tbd.*
+Seems `aarch64` architecture is kicking fine on the VM.
+
+If you ever need to run `x86_64` Linux, enable these in the config:
+
+```
+vmOpts:
+  vz:
+    rosetta:
+    enabled: true
+    binfmt: true
+```
+
+That's all you'll really need for it!  The architecture of the VM is still `aarch64`, but it's able to execute x86_64 binaries.
+
+<!-- hidden
+Test within the VM:
+
+```
+$ ls -l /proc/sys/fs/binfmt_misc/rosetta
+-rw-r--r-- 1 root root 0 Jun 26 20:25 /proc/sys/fs/binfmt_misc/rosetta
+```
+-->
+
+## Additional: Docker & Docker Compose
+
+```
+% limactl start --mount-none --name klm docker.yaml
+```
+
+>Was unable to set the `docker` group to the user in `docker.yaml` (`#help` please fix?!).  Do this:
+>
+>```
+>$ sudo usermod -aG docker $USER
+>$ newgrp docker
+>```
+
+Within the VM <sub>`limactl chell klm`</sub>:
+
+```
+$ docker run hello-world
+...
+Hello from Docker!
+...
+```
+
+Testing Docker Compose:
+
+```
+$ echo -e "services:\n  web:\n    image: nginx:alpine\n    ports:\n      - '8080:80'\n  ping:\n    image: alpine\n    command: ping web" | docker compose -f - up -d
+```
+
+```
+[+] up 18/18
+ ✔ Image alpine               Pulled                                                                                                    3.9s
+ ✔ Image nginx:alpine         Pulled                                                                                                    4.7s
+ ✔ Network askoguest_default  Created                                                                                                   0.0s
+ ✔ Container askoguest-web-1  Started                                                                                                   0.2s
+ ✔ Container askoguest-ping-1 Started  ```
+```
+
+That's pretty much it!
 
 
 <!--
-## References
+## Using in your projects
+
+The author aims to have a:
+
+```
+.lima/
+	README.md
+	prep.sh		# optional
+	prep.yaml
+```
+
+These will help one set up a VM to do development on such a repo.
 -->
+
+## Community
+
+*tbd. Where do discussions about JetBrains Remote Development take place?*
+
+
+

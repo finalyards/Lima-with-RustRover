@@ -1,19 +1,21 @@
-# rust-dev.yaml
+# plain.yaml
 #
 # Development sandbox for Rust Rover IDE.
 #
 
 # NOTE: Using 'base' would bring in a bunch of mounts (e.g. /Users/you). We want sandboxing, so avoid 'base',
 #     unless there's a mechanism for disabling *any* mounts it brings. 25-Jun-26
-base: "template://ubuntu-lts"
+base: "template:ubuntu-lts"
 
 # Use Apple's native Virtualization.framework for maximum performance
 vmType: "vz"
 
-#rosetta:
-#  # Enabled for later x86_64 experimentation
-#  enabled: true
-#  binfmt: true
+# Enable these for 'x86_64'
+#|vmOpts:
+#|  vz:
+#|    rosetta:
+#|    enabled: true
+#|    binfmt: true
 
 # System Resources. Adjust based on your RAM, e.g., 4 or 8 CPUs, 4GiB or 8GiB
 cpus: 4
@@ -30,10 +32,8 @@ ssh:
 
 # Automatically forward ports (like web apps or local services) to localhost
 #|portForwards:
-#|  - guestPortRange: [1, 65535]
+#|  - guestPortRange: [1024, 65535]
 #|    hostIP: "127.0.0.1"
-
-upgradePackages: true
 
 provision:
   # `system` is executed with the root privilege
