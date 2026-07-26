@@ -176,14 +176,6 @@ That shares the current working folder, but nothing else.
 % lc shell def
 ```
 
-<!--R
-```
-def:/Users/{you}/Git/Lima-trial$ 
-```
-
-The host path is visible here, but only the folder you actually shared - is shared. This is brilliant!!!
--->
-
 ### IDE Remote development
 
 <!--r
@@ -238,8 +230,8 @@ Linux lima-def 7.0.0-22-generic #22-Ubuntu SMP PREEMPT_DYNAMIC Mon May 25 15:37:
 	![](.images/remote-dialog.png)
 	
 	Set the values as shown; press `Test Connection`.
-	
-	![](.images/remote-success.png)
+
+  ![](.images/remote-success.png)
 
 
 - Use the connection
@@ -335,24 +327,31 @@ $ echo -e "services:\n  web:\n    image: nginx:alpine\n    ports:\n      - '8080
 That's pretty much it!
 
 
-<!--
 ## Using in your projects
 
 The author aims to have a:
 
 ```
 .lima/
-	README.md
-	prep.sh		# optional
 	prep.yaml
 ```
 
-These will help one set up a VM to do development on such a repo.
--->
+The first project to support this can be seen [here](https://github.com/finalyards/Den-cloud-left/blob/main/.lima/project.templ.yaml).
 
-## Community
+I needed to do some tweaks:
 
-*tbd. Where do discussions about JetBrains Remote Development take place?*
+- handling mount from a `Makefile` since the YAML does not allow `--mount-only` (excluding base mounts).
+- templating with `{PWD}` and `{DIR_NAME}` - though that is now *not used* because of the `--mount-only` issue above.
+- `mountInotify` seems good
+- `ssh.localPort: 49922` instead of `ssh.loadDotSSHPubKeys` is more explicit (thus better).
 
+And make some compromises:
 
+- the shared project folder is visible as both `/Users/{yourid}/.../X` and `/home/lima/X`. The first one is not used.
 
+All in all, the setup works, and helps me develop:
+
+- with having reproducible playgrounds
+- without installing *any* tools (except for Lima and the IDE) on the host
+
+This repo now **gets archived**. Hope it helps you!
